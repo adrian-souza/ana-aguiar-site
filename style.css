@@ -125,4 +125,5 @@ body{background-image:radial-gradient(60vw 40vh at 85% 0,color-mix(in srgb,var(-
 .foto-entra.entrou{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){
   .rail>.m,.foto-entra{opacity:1;transform:none;transition:none}
+  .rail.livre{scroll-snap-type:none}
 }
