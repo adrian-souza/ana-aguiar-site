@@ -1,0 +1,46 @@
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+const bar=document.getElementById('bar');
+addEventListener('scroll',()=>{const h=document.documentElement,p=h.scrollTop/(h.scrollHeight-h.clientHeight);bar.style.width=(p*100)+'%';upd()},{passive:true});function upd(){const vh=innerHeight;document.querySelectorAll('.dr:not(.auto)').forEach(s=>{const r=s.getBoundingClientRect();const p=Math.min(1,Math.max(0,(vh*.9-r.top)/(vh*.5)));s.querySelectorAll('path').forEach(x=>x.style.strokeDashoffset=1-p)})}upd();
+
+/* Pop-up dos vídeos do YouTube.
+   Para trocar um vídeo: no HTML, coloque o ID do YouTube em data-yt="..."
+   (o ID é o código do link: youtube.com/watch?v=ESTE_CODIGO ou youtube.com/shorts/ESTE_CODIGO).
+   data-formato="vertical" para Reels/Shorts, "horizontal" para vídeo deitado. */
+(function(){
+  const modal=document.getElementById('vmodal'),box=document.getElementById('vbox'),fechar=document.getElementById('vclose');
+  let origem=null;
+  document.querySelectorAll('.yt').forEach(b=>{
+    const id=b.dataset.yt;
+    if(id&&!id.startsWith('COLE_')) b.style.backgroundImage='url(https://i.ytimg.com/vi/'+id+'/hqdefault.jpg)';
+    b.addEventListener('click',()=>{
+      if(!id||id.startsWith('COLE_')){alert('Vídeo ainda não configurado: coloque o ID do YouTube em data-yt.');return}
+      origem=b;
+      box.className='vbox'+(b.dataset.formato==='vertical'?' vertical':'');
+      box.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0&playsinline=1&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Vídeo do portfólio"></iframe>';
+      modal.classList.add('open');document.body.style.overflow='hidden';fechar.focus();
+    });
+  });
+  function close(){modal.classList.remove('open');box.innerHTML='';document.body.style.overflow='';if(origem)origem.focus()}
+  fechar.addEventListener('click',close);
+  modal.addEventListener('click',e=>{if(e.target===modal)close()});
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))close()});
+})();
+
+/* Animação das fotos (deslize + fade-in).
+   Cada foto aparece quando entra na tela, inclusive ao arrastar o portfólio para o lado.
+   As que aparecem juntas entram em sequência, com 0,12 s de diferença. */
+(function(){
+  const fotos=document.querySelectorAll('.rail>.m, .foto-entra');
+  if(!('IntersectionObserver' in window)){fotos.forEach(f=>f.classList.add('entrou'));return}
+  const obs=new IntersectionObserver(entradas=>{
+    let ordem=0;
+    entradas.forEach(e=>{
+      if(!e.isIntersecting)return;
+      e.target.style.setProperty('--atraso',(ordem++*0.12)+'s');
+      e.target.classList.add('entrou');
+      obs.unobserve(e.target);
+    });
+  },{threshold:.05});
+  fotos.forEach(f=>obs.observe(f));
+})();
