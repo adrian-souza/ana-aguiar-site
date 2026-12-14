@@ -44,3 +44,54 @@ addEventListener('scroll',()=>{const h=document.documentElement,p=h.scrollTop/(h
   },{threshold:.05});
   fotos.forEach(f=>obs.observe(f));
 })();
+/* Arrastar o portfólio com o mouse, com inércia (continua deslizando ao soltar) */
+(function(){
+  const rail=document.querySelector('.rail');
+  if(!rail)return;
+  /* no computador, desliga o "imã" dos cards para o deslize ficar solto */
+  if(matchMedia('(hover:hover) and (pointer:fine)').matches)rail.classList.add('livre');
+
+  let apertado=false,moveu=false,inicioX=0,inicioScroll=0;
+  let ultimoX=0,ultimoT=0,velocidade=0,anim=null;
+
+  function parar(){if(anim){cancelAnimationFrame(anim);anim=null}}
+
+  function inercia(){
+    velocidade*=0.95;                       /* 0.95 = atrito: mais perto de 1 desliza mais */
+    rail.scrollLeft-=velocidade;
+    if(Math.abs(velocidade)>0.3){anim=requestAnimationFrame(inercia)}
+    else{anim=null;rail.classList.remove('arrastando')}
+  }
+
+  rail.addEventListener('pointerdown',e=>{
+    if(e.pointerType!=='mouse'||e.button!==0)return;
+    parar();
+    apertado=true;moveu=false;velocidade=0;
+    inicioX=ultimoX=e.clientX;inicioScroll=rail.scrollLeft;ultimoT=performance.now();
+  });
+  addEventListener('pointermove',e=>{
+    if(!apertado)return;
+    const dx=e.clientX-inicioX;
+    if(!moveu&&Math.abs(dx)>5){moveu=true;rail.classList.add('arrastando')}
+    if(!moveu)return;
+    rail.scrollLeft=inicioScroll-dx;
+    const agora=performance.now(),dt=agora-ultimoT;
+    if(dt>0){
+      const v=(e.clientX-ultimoX)/dt*16;     /* pixels por quadro (~60 fps) */
+      velocidade=velocidade*0.6+v*0.4;       /* suaviza a medida */
+    }
+    ultimoX=e.clientX;ultimoT=agora;
+  });
+  function soltar(){
+    if(!apertado)return;
+    apertado=false;
+    if(!moveu)return;
+    if(performance.now()-ultimoT>80)velocidade=0;   /* parou o mouse antes de soltar */
+    anim=requestAnimationFrame(inercia);
+  }
+  addEventListener('pointerup',soltar);
+  addEventListener('pointercancel',soltar);
+  rail.addEventListener('wheel',parar,{passive:true});
+  /* se arrastou, não deixa o "soltar" virar um clique no vídeo */
+  rail.addEventListener('click',e=>{if(moveu){e.preventDefault();e.stopPropagation();moveu=false}},true);
+})();
