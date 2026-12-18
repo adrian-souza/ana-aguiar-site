@@ -17,7 +17,7 @@ addEventListener('scroll',()=>{const h=document.documentElement,p=h.scrollTop/(h
       if(!id||id.startsWith('COLE_')){alert('Vídeo ainda não configurado: coloque o ID do YouTube em data-yt.');return}
       origem=b;
       box.className='vbox'+(b.dataset.formato==='vertical'?' vertical':'');
-      box.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0&playsinline=1&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Vídeo do portfólio"></iframe>';
+      box.innerHTML='<iframe src="https://www.youtube.com/embed/'+id+'?autoplay=1&rel=0&playsinline=1&modestbranding=1" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Vídeo do portfólio"></iframe>';
       modal.classList.add('open');document.body.style.overflow='hidden';fechar.focus();
     });
   });
